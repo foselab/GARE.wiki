@@ -14,6 +14,3 @@ Documentation of **GARE**, the neuro-symbolic architecture that integrates **Lan
 * **[New Use Case](New-Use-Case)**: how to connect a new domain.
 * **[Examples](Examples)**: pillbox scenarios, traces and experiments without the LLM.
 * **[Multi-Turn Session](Multi-Turn-Session)**: a 9-turn chat on the same state, with outcome and full trace.
-
-### Project
-* **[Development Roadmap](Development-Roadmap)**: completed phases, goals and history of design choices.
