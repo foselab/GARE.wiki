@@ -126,6 +126,21 @@ The enforcement framework is **external to LangGraph**: it runs in the process o
 
 Any inconsistency or AsmetaS error is not an ASM verdict: the gateway answers `recovery_required` and rejects every further write until the MCP server is restarted.
 
+### 3.1 `last_applied_command` and `last_rejected_command`
+
+Each plan evaluated by the enforcer gets a command number, starting from 101. For each compartment, `get_system_state` reports two numbers, read from `pillboxDevice.asm`:
+
+| Field | Meaning | ASM function |
+| :--- | :--- | :--- |
+| `last_applied_command` | Number of the last command the pillbox executed on that compartment. | `lastAppliedCommandId` |
+| `last_rejected_command` | Number of the last command the pillbox received for that compartment and refused. | `lastRejectedCommandId` |
+
+* **The value `0`** means that no command has been applied (or rejected) since startup.
+* **Purpose:** they are the pillbox's acknowledgement (ACK). After sending a command, the gateway and the scheduler compare its number with these fields to know whether it was applied. The pillbox also uses them to ignore a command whose number is the last one it applied or rejected on that compartment.
+* **A request stopped by the scheduler appears in neither field.** With `BLOCK`, or with `REPLAN` before the commit, no command reaches the pillbox. Its number is still used up, so the numbers can have gaps.
+* **When the pillbox rejects a command:** it is based on an old state version, the dose does not exist or has already passed, or the new time has already passed. The scheduler then answers `REPLAN` with reason `COMMIT_REJECTED`.
+* **Why `last_rejected_command` normally stays `0`:** the scheduler checks the same conditions first, the gateway checks that the state has not changed just before sending the command, and the simulated clock does not advance. The pillbox check is a second protection; the scenarios and the [Multi-Turn Session](Multi-Turn-Session) do not exercise it.
+
 ---
 
 ## 4. Known limitations and open issues
